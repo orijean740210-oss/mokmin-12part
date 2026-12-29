@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 동계수련회 참석여부</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FAF8F5',
+              100: '#F3EFE8',
+              200: '#E7E0D3',
+              300: '#D8CEBA',
+            },
+            forest: {
+              50: '#F0F5F2',
+              100: '#DCE7E0',
+              500: '#2D6A4F',
+              600: '#235640',
+              700: '#1B4332',
+              800: '#153427',
+              900: '#0E241B',
+            },
+            gold: {
+              300: '#E2C567',
+              400: '#D4B244',
+              500: '#C9A227',
+              600: '#A6831B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2A2826;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-content {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3EFE8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC3AC;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-forest-700 text-cream-50 shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-cream-50/15 border border-gold-500/60 flex items-center justify-center text-gold-400 shrink-0">
+          <i class="ph-fill ph-church text-2xl"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-medium tracking-wider text-gold-300 uppercase">Mokmin Church · 12Part</p>
+          <h1 id="header-event-title" class="text-base sm:text-lg font-bold leading-tight tracking-tight truncate">2027 동계수련회 참석여부</h1>
+        </div>
+      </div>
+
+      <!-- 실시간 동기화 상태 배지 -->
+      <div id="sync-badge" class="flex items-center gap-1.5 text-[11px] sm:text-xs bg-forest-900/60 px-3 py-1.5 rounded-full border border-cream-50/15 shrink-0">
+        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="sync-text" class="text-cream-100 font-medium">연결 확인 중</span>
+      </div>
+    </div>
+
+    <!-- 네비게이션 탭 -->
+    <nav class="bg-forest-800/70 border-t border-cream-50/10">
+      <div class="max-w-3xl mx-auto flex">
+        <button onclick="switchTab('rsvp')" id="tab-btn-rsvp" class="tab-btn flex-1 py-3 text-sm font-semibold flex items-center justify-center gap-1.5 border-b-2 border-gold-500 text-gold-300 transition-colors">
+          <i class="ph ph-check-square-offset text-lg"></i>
+          <span>참석 응답</span>
+        </button>
+        <button onclick="switchTab('results')" id="tab-btn-results" class="tab-btn flex-1 py-3 text-sm font-medium flex items-center justify-center gap-1.5 border-b-2 border-transparent text-cream-200 hover:text-white transition-colors">
+          <i class="ph ph-chart-bar text-lg"></i>
+          <span>실시간 현황</span>
+        </button>
+        <button onclick="switchTab('admin')" id="tab-btn-admin" class="tab-btn flex-1 py-3 text-sm font-medium flex items-center justify-center gap-1.5 border-b-2 border-transparent text-cream-200 hover:text-white transition-colors">
+          <i class="ph ph-gear text-lg"></i>
+          <span>관리자</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 pb-20 space-y-6">
+
+    <!-- ==================== TAB 1: 참석 응답 ==================== -->
+    <section id="tab-rsvp" class="tab-content space-y-6">
+
+      <!-- 행사 제목 배너 (제목 + 현재 총 응답 인원 배지만 표시) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-cream-200 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-forest-700 via-gold-500 to-forest-700"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="display-event-title" class="text-xl sm:text-2xl font-bold text-forest-800">
+            2027 동계수련회 참석여부
+          </h2>
+          <span id="event-total-pill" class="text-xs font-semibold text-forest-800 bg-forest-50 border border-forest-100 px-3 py-1.5 rounded-full shrink-0">
+            현재 0명 응답
+          </span>
+        </div>
+      </div>
+
+      <!-- 참석 여부 조사 폼 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-cream-200">
+        <div class="flex items-center gap-2.5 mb-5">
+          <div class="w-9 h-9 rounded-xl bg-forest-50 text-forest-700 flex items-center justify-center shrink-0">
+            <i class="ph-fill ph-user-check text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-stone-900">참석 여부 조사</h3>
+            <p class="text-xs text-stone-500">같은 이름으로 다시 제출하면 기존 응답이 수정됩니다.</p>
+          </div>
+        </div>
+
+        <form id="rsvp-form" class="space-y-5">
+          <!-- 이름 입력 -->
+          <div>
+            <label for="input-name" class="block text-sm font-semibold text-stone-800 mb-1.5">
+              이름 <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="input-name" required placeholder="예: 홍길동" oninput="checkExistingName()"
+              class="w-full px-4 py-3 rounded-xl border border-cream-300 bg-cream-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest-600 focus:border-forest-600 transition-all text-base">
+            <p id="existing-name-hint" class="hidden text-xs text-gold-600 font-medium mt-1.5 flex items-center gap-1">
+              <i class="ph-fill ph-info"></i> 이미 등록된 이름입니다. 제출 시 기존 응답이 수정됩니다.
+            </p>
+          </div>
+
+          <!-- 참석 여부 카드형 선택 버튼 -->
+          <div>
+            <label class="block text-sm font-semibold text-stone-800 mb-2">
+              참석 여부 <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="rsvp-status" value="참석" class="peer sr-only" checked>
+                <div class="py-3.5 px-2 rounded-xl border-2 border-cream-200 bg-cream-50/50 text-center transition-all peer-checked:border-forest-600 peer-checked:bg-forest-50 peer-checked:text-forest-800 peer-checked:shadow-sm">
+                  <i class="ph-fill ph-check-circle text-2xl block mx-auto mb-1 text-stone-400 peer-checked:text-forest-600"></i>
+                  <span class="text-sm font-bold">참석</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="rsvp-status" value="미정" class="peer sr-only">
+                <div class="py-3.5 px-2 rounded-xl border-2 border-cream-200 bg-cream-50/50 text-center transition-all peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 peer-checked:shadow-sm">
+                  <i class="ph-fill ph-question text-2xl block mx-auto mb-1 text-stone-400 peer-checked:text-amber-500"></i>
+                  <span class="text-sm font-bold">미정</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="rsvp-status" value="불참" class="peer sr-only">
+                <div class="py-3.5 px-2 rounded-xl border-2 border-cream-200 bg-cream-50/50 text-center transition-all peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:text-rose-800 peer-checked:shadow-sm">
+                  <i class="ph-fill ph-x-circle text-2xl block mx-auto mb-1 text-stone-400 peer-checked:text-rose-500"></i>
+                  <span class="text-sm font-bold">불참</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="rsvp-submit-btn"
+            class="w-full py-3.5 px-6 rounded-xl bg-forest-700 hover:bg-forest-800 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-forest-900/15 transition-all flex items-center justify-center gap-2">
+            <i class="ph-bold ph-paper-plane-tilt text-lg"></i>
+            <span id="rsvp-submit-text">제출하기</span>
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: 실시간 현황 ==================== -->
+    <section id="tab-results" class="tab-content hidden space-y-6">
+
+      <!-- 요약 통계 카드 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm text-center">
+          <p class="text-xs font-medium text-stone-500 mb-1">전체</p>
+          <p id="stat-total" class="text-2xl font-bold text-stone-900">0<span class="text-sm font-normal text-stone-500 ml-0.5">명</span></p>
+        </div>
+        <div class="bg-forest-50 rounded-2xl p-4 border border-forest-100 shadow-sm text-center">
+          <p class="text-xs font-semibold text-forest-700 mb-1">참석</p>
+          <p id="stat-yes" class="text-2xl font-bold text-forest-800">0<span class="text-sm font-normal text-forest-600 ml-0.5">명</span></p>
+          <p id="stat-yes-pct" class="text-[11px] font-medium text-forest-600 mt-0.5">0%</p>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100 shadow-sm text-center">
+          <p class="text-xs font-semibold text-amber-700 mb-1">미정</p>
+          <p id="stat-maybe" class="text-2xl font-bold text-amber-800">0<span class="text-sm font-normal text-amber-600 ml-0.5">명</span></p>
+          <p id="stat-maybe-pct" class="text-[11px] font-medium text-amber-600 mt-0.5">0%</p>
+        </div>
+        <div class="bg-rose-50 rounded-2xl p-4 border border-rose-100 shadow-sm text-center">
+          <p class="text-xs font-semibold text-rose-700 mb-1">불참</p>
+          <p id="stat-no" class="text-2xl font-bold text-rose-800">0<span class="text-sm font-normal text-rose-600 ml-0.5">명</span></p>
+          <p id="stat-no-pct" class="text-[11px] font-medium text-rose-600 mt-0.5">0%</p>
+        </div>
+      </div>
+
+      <!-- 참석자 명단 카드 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-cream-200 overflow-hidden">
+        <div class="p-5 border-b border-cream-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i class="ph-fill ph-list-checks text-forest-600 text-xl"></i>
+              참석자 명단
+            </h3>
+            <button onclick="copyKakaoNotice()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-900 text-xs font-bold shadow-sm transition-all active:scale-95">
+              <i class="ph-fill ph-chat-circle-text text-base"></i>
+              카카오톡 공지용 명단 복사
+            </button>
+          </div>
+
+          <!-- 이름 검색 및 상태 필터 -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"></i>
+              <input type="text" id="search-input" oninput="renderRsvpList()" placeholder="이름 검색..."
+                class="w-full pl-9 pr-4 py-2 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest-600">
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+              <button onclick="setFilter('전체')" class="filter-btn active px-3 py-2 rounded-xl text-xs font-semibold bg-forest-700 text-white whitespace-nowrap">전체</button>
+              <button onclick="setFilter('참석')" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-stone-600 hover:bg-cream-200 whitespace-nowrap">참석</button>
+              <button onclick="setFilter('미정')" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-stone-600 hover:bg-cream-200 whitespace-nowrap">미정</button>
+              <button onclick="setFilter('불참')" class="filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-stone-600 hover:bg-cream-200 whitespace-nowrap">불참</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-cream-50 text-stone-500 text-xs border-b border-cream-200">
+                <th class="py-3 px-4 font-semibold">이름</th>
+                <th class="py-3 px-3 font-semibold text-center w-20">상태</th>
+                <th class="py-3 px-4 font-semibold">제출/수정 시간</th>
+                <th class="py-3 px-3 font-semibold text-right w-16">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="rsvp-table-body" class="divide-y divide-cream-100 text-sm">
+              <!-- 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+        <div id="rsvp-empty-state" class="hidden py-10 text-center text-stone-400 text-sm">
+          해당하는 응답 내역이 없습니다.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: 관리자 ==================== -->
+    <section id="tab-admin" class="tab-content hidden space-y-6">
+
+      <!-- 행사 제목 수정 카드 -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-cream-200">
+        <h3 class="text-base font-bold text-stone-900 mb-4 flex items-center gap-2">
+          <i class="ph-fill ph-note-pencil text-forest-600 text-xl"></i>
+          행사 제목 수정
+        </h3>
+        <form id="event-edit-form" class="space-y-4">
+          <div>
+            <label for="edit-title" class="block text-xs font-semibold text-stone-700 mb-1">행사 제목</label>
+            <input type="text" id="edit-title" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-bold shadow-sm transition-all">
+            제목 저장
+          </button>
+        </form>
+      </div>
+
+      <!-- 명단 전체 초기화 카드 -->
+      <div class="bg-rose-50/70 rounded-2xl p-6 border border-rose-200">
+        <h3 class="text-base font-bold text-rose-800 mb-2 flex items-center gap-2">
+          <i class="ph-fill ph-warning-circle text-rose-600 text-xl"></i>
+          명단 전체 초기화
+        </h3>
+        <p class="text-xs text-rose-700/80 mb-4 leading-relaxed">
+          새로운 조사를 시작할 때 기존 참석자 명단을 초기화할 수 있습니다. 삭제된 데이터는 복구할 수 없습니다.
+        </p>
+        <button onclick="openResetModal()"
+          class="px-4 py-2 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 text-xs font-bold transition-all">
+          명단 전체 초기화
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-cream-100 border-t border-cream-200 py-5 text-center text-xs text-stone-500 mt-auto">
+    <p class="font-medium text-forest-800">목민교회 12파트 공동체</p>
+    <p id="footer-event-title" class="mt-1">2027 동계수련회 참석여부</p>
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div class="bg-forest-900 text-white px-5 py-3 rounded-full shadow-lg flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+      <i id="toast-icon" class="ph-fill ph-check-circle text-gold-400 text-lg"></i>
+      <span id="toast-message">알림 메시지</span>
+    </div>
+  </div>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-cream-200 space-y-4">
+      <div class="flex items-center gap-3 text-rose-600">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <i class="ph-fill ph-warning text-2xl"></i>
+        </div>
+        <h3 id="modal-title" class="text-lg font-bold text-stone-900">명단 전체를 초기화할까요?</h3>
+      </div>
+      <p id="modal-desc" class="text-sm text-stone-600 leading-relaxed">이 작업은 되돌릴 수 없습니다.</p>
+      <div class="flex gap-2.5 justify-end pt-2">
+        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-stone-700 text-sm font-semibold">취소</button>
+        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase v10.12.2 Modular CDN 및 애플리케이션 로직 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      collection,
+      onSnapshot,
+      deleteDoc,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 사용자 Firebase 설정값 직접 내장 (단독 HTML / 외부 공유 환경에서 동일 DB 동기화)
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-9FqgA0KDT2BTTeJH9UAQZdQH69ZBJuY",
+      authDomain: "part-3eaa2.firebaseapp.com",
+      projectId: "part-3eaa2",
+      storageBucket: "part-3eaa2.firebasestorage.app",
+      messagingSenderId: "311522225816",
+      appId: "1:311522225816:web:bcb24728b12784678aaaed",
+      measurementId: "G-59Q58YF5K4"
+    };
+
+    // Firestore 경로 상수
+    const EVENT_DOC_PATH = ["mokmin_events", "winter_2027"];
+    const RESPONSES_COL_PATH = ["mokmin_events", "winter_2027", "responses"];
+
+    // 오프라인/지연 대비 보조 캐시 키
+    const CACHE_KEY = "mokmin_winter_2027_cache_v1";
+
+    const DEFAULT_TITLE = "2027 동계수련회 참석여부";
+
+    // 전역 상태
+    const state = {
+      title: DEFAULT_TITLE,
+      rsvps: [],
+      filter: "전체",
+      isOnline: false,
+      db: null,
+      auth: null
+    };
+
+    // 이름 기반 문서 ID 정규화 (동일 이름으로 재제출 시 동일 문서를 덮어쓰기)
+    function normalizeDocId(name) {
+      return name.trim().toLowerCase().replace(/[\s/\\.#$[\]]+/g, "_");
+    }
+
+    // localStorage 보조 캐시 불러오기
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        if (cached.title) state.title = cached.title;
+        if (Array.isArray(cached.rsvps)) state.rsvps = cached.rsvps;
+      } catch (e) {
+        console.warn("Cache load error:", e);
+      }
+    }
+
+    // localStorage 보조 캐시 저장
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          title: state.title,
+          rsvps: state.rsvps
+        }));
+      } catch (e) {
+        console.warn("Cache save error:", e);
+      }
+    }
+
+    // 상단 연결 상태 배지 업데이트
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-text");
+      label.textContent = text;
+      if (mode === "online") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      } else if (mode === "checking") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-400";
+      }
+    }
+
+    // 토스트 알림
+    window.showToast = function(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-message");
+      const iconEl = document.getElementById("toast-icon");
+      msgEl.textContent = message;
+      iconEl.className = type === "error"
+        ? "ph-fill ph-x-circle text-rose-400 text-lg"
+        : "ph-fill ph-check-circle text-gold-400 text-lg";
+
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2800);
+    };
+
+    // 탭 전환
+    window.switchTab = function(tabName) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("border-gold-500", "text-gold-300", "font-semibold");
+        btn.classList.add("border-transparent", "text-cream-200", "font-medium");
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add("border-gold-500", "text-gold-300", "font-semibold");
+      activeBtn.classList.remove("border-transparent", "text-cream-200", "font-medium");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // 상태 필터 설정
+    window.setFilter = function(status) {
+      state.filter = status;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.textContent.trim() === status) {
+          btn.className = "filter-btn active px-3 py-2 rounded-xl text-xs font-semibold bg-forest-700 text-white whitespace-nowrap";
+        } else {
+          btn.className = "filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-cream-100 text-stone-600 hover:bg-cream-200 whitespace-nowrap";
+        }
+      });
+      renderRsvpList();
+    };
+
+    // 기존 이름 입력 확인 (수정 안내)
+    window.checkExistingName = function() {
+      const name = document.getElementById("input-name").value.trim();
+      const hint = document.getElementById("existing-name-hint");
+      const submitText = document.getElementById("rsvp-submit-text");
+      const normalized = normalizeDocId(name);
+      const exists = name && state.rsvps.some(r => r.id === normalized || (r.name && r.name.trim() === name));
+
+      if (exists) {
+        hint.classList.remove("hidden");
+        submitText.textContent = "응답 수정하기";
+      } else {
+        hint.classList.add("hidden");
+        submitText.textContent = "제출하기";
+      }
+    };
+
+    // Firebase 초기화 (익명 인증 실패 시에도 테스트 모드 호환을 위해 Firestore 그대로 시도)
+    async function initApp() {
+      loadCache();
+      renderAll();
+      setSyncStatus("checking", "연결 확인 중");
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        state.db = getFirestore(app);
+        state.auth = getAuth(app);
+
+        // 익명 로그인 시도 (콘솔에서 미활성화 상태여도 오류를 무시하고 Firestore 진행)
+        try {
+          await signInAnonymously(state.auth);
+        } catch (authErr) {
+          console.warn("익명 인증 건너뜀 (테스트 모드 호환):", authErr.code || authErr.message);
+        }
+
+        // 초기 행사 문서 확인 (없으면 생성)
+        try {
+          const eventRef = doc(state.db, ...EVENT_DOC_PATH);
+          const eventSnap = await getDoc(eventRef);
+          if (!eventSnap.exists()) {
+            await setDoc(eventRef, { title: DEFAULT_TITLE, updatedAt: Date.now() });
+          }
+        } catch (initDocErr) {
+          console.warn("초기 문서 확인 실패:", initDocErr.code || initDocErr.message);
+        }
+
+        // 실시간 구독 시작
+        subscribeData();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        state.isOnline = false;
+        setSyncStatus("offline", "오프라인(로컬 저장)");
+        showToast("클라우드 연결에 실패하여 로컬 저장 모드로 동작합니다.", "error");
+      }
+    }
+
+    // Firestore 실시간 구독 (onSnapshot)
+    function subscribeData() {
+      if (!state.db) return;
+
+      // 1. 행사 제목 문서 구독
+      const eventRef = doc(state.db, ...EVENT_DOC_PATH);
+      onSnapshot(eventRef, (snap) => {
+        state.isOnline = true;
+        setSyncStatus("online", "실시간 동기화 중");
+        if (snap.exists() && snap.data().title) {
+          state.title = snap.data().title;
+          saveCache();
+          renderEventTitle();
+        }
+      }, (err) => {
+        console.error("Event snapshot error:", err);
+        state.isOnline = false;
+        setSyncStatus("offline", "오프라인(로컬 저장)");
+      });
+
+      // 2. 응답자 명단 컬렉션 구독
+      const responsesCol = collection(state.db, ...RESPONSES_COL_PATH);
+      onSnapshot(responsesCol, (snap) => {
+        state.isOnline = true;
+        setSyncStatus("online", "실시간 동기화 중");
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+        state.rsvps = list;
+        saveCache();
+        renderStats();
+        renderRsvpList();
+        checkExistingName();
+      }, (err) => {
+        console.error("Responses snapshot error:", err);
+        state.isOnline = false;
+        setSyncStatus("offline", "오프라인(로컬 저장)");
+      });
+    }
+
+    function renderAll() {
+      renderEventTitle();
+      renderStats();
+      renderRsvpList();
+    }
+
+    // 행사 제목 렌더링
+    function renderEventTitle() {
+      document.title = state.title;
+      document.getElementById("header-event-title").textContent = state.title;
+      document.getElementById("display-event-title").textContent = state.title;
+      document.getElementById("footer-event-title").textContent = state.title;
+      document.getElementById("edit-title").value = state.title;
+    }
+
+    // 요약 통계 렌더링
+    function renderStats() {
+      const total = state.rsvps.length;
+      const yes = state.rsvps.filter(r => r.status === "참석").length;
+      const maybe = state.rsvps.filter(r => r.status === "미정").length;
+      const no = state.rsvps.filter(r => r.status === "불참").length;
+
+      document.getElementById("event-total-pill").textContent = `현재 ${total}명 응답`;
+      document.getElementById("stat-total").innerHTML = `${total}<span class="text-sm font-normal text-stone-500 ml-0.5">명</span>`;
+      document.getElementById("stat-yes").innerHTML = `${yes}<span class="text-sm font-normal text-forest-600 ml-0.5">명</span>`;
+      document.getElementById("stat-maybe").innerHTML = `${maybe}<span class="text-sm font-normal text-amber-600 ml-0.5">명</span>`;
+      document.getElementById("stat-no").innerHTML = `${no}<span class="text-sm font-normal text-rose-600 ml-0.5">명</span>`;
+
+      document.getElementById("stat-yes-pct").textContent = total ? `${Math.round((yes / total) * 100)}%` : "0%";
+      document.getElementById("stat-maybe-pct").textContent = total ? `${Math.round((maybe / total) * 100)}%` : "0%";
+      document.getElementById("stat-no-pct").textContent = total ? `${Math.round((no / total) * 100)}%` : "0%";
+    }
+
+    // 시간 포맷팅 (예: 12/29 14:30)
+    function formatTimestamp(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const hour = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${month}/${day} ${hour}:${min}`;
+    }
+
+    // 참석자 명단 렌더링
+    window.renderRsvpList = function() {
+      const tbody = document.getElementById("rsvp-table-body");
+      const empty = document.getElementById("rsvp-empty-state");
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+
+      const filtered = state.rsvps.filter(r => {
+        const matchFilter = state.filter === "전체" || r.status === state.filter;
+        const matchQuery = !query || (r.name && r.name.toLowerCase().includes(query));
+        return matchFilter && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = filtered.map(r => {
+        let badgeClass = "bg-forest-100 text-forest-800";
+        if (r.status === "미정") badgeClass = "bg-amber-100 text-amber-800";
+        if (r.status === "불참") badgeClass = "bg-rose-100 text-rose-800";
+
+        return `
+          <tr class="hover:bg-cream-50/70 transition-colors">
+            <td class="py-3 px-4">
+              <div class="font-bold text-stone-900">${escapeHtml(r.name)}</div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${escapeHtml(r.status)}</span>
+            </td>
+            <td class="py-3 px-4 text-xs text-stone-500">
+              ${formatTimestamp(r.updatedAt || r.createdAt)}
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="deleteRsvp('${escapeAttr(r.id)}')" title="삭제" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                <i class="ph ph-trash text-base"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    // 참석 여부 제출 (이름 기반 문서 ID로 중복 이름 덮어쓰기)
+    document.getElementById("rsvp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("input-name").value.trim();
+      const status = document.querySelector('input[name="rsvp-status"]:checked').value;
+      if (!name) return;
+
+      const btn = document.getElementById("rsvp-submit-btn");
+      btn.disabled = true;
+
+      const docId = normalizeDocId(name);
+      const existing = state.rsvps.find(r => r.id === docId || (r.name && r.name.trim() === name));
+      const entry = {
+        name,
+        status,
+        createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(),
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (state.db) {
+          await setDoc(doc(state.db, ...RESPONSES_COL_PATH, docId), entry);
+          state.isOnline = true;
+          setSyncStatus("online", "실시간 동기화 중");
+        } else {
+          throw new Error("DB 미연결");
+        }
+        document.getElementById("input-name").value = "";
+        checkExistingName();
+        showToast(existing ? `${name}님의 응답이 수정되었습니다!` : `${name}님의 응답(${status})이 등록되었습니다!`);
+      } catch (err) {
+        console.error("Save error:", err);
+        // 오프라인/오류 시 로컬 캐시에 보조 저장
+        if (existing) {
+          Object.assign(existing, entry);
+        } else {
+          state.rsvps.unshift({ id: docId, ...entry });
+        }
+        saveCache();
+        renderStats();
+        renderRsvpList();
+        document.getElementById("input-name").value = "";
+        checkExistingName();
+        setSyncStatus("offline", "오프라인(로컬 저장)");
+        showToast("서버 연결이 원활하지 않아 로컬에 임시 저장되었습니다.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 참석자 삭제
+    window.deleteRsvp = async function(id) {
+      try {
+        if (state.db) {
+          await deleteDoc(doc(state.db, ...RESPONSES_COL_PATH, id));
+        } else {
+          state.rsvps = state.rsvps.filter(r => r.id !== id);
+          saveCache();
+          renderStats();
+          renderRsvpList();
+        }
+        showToast("명단에서 삭제되었습니다.");
+      } catch (err) {
+        console.error("Delete error:", err);
+        showToast("삭제 중 오류가 발생했습니다.", "error");
+      }
+    };
+
+    // 행사 제목 수정
+    document.getElementById("event-edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newTitle = document.getElementById("edit-title").value.trim() || DEFAULT_TITLE;
+      try {
+        if (state.db) {
+          await setDoc(doc(state.db, ...EVENT_DOC_PATH), {
+            title: newTitle,
+            updatedAt: Date.now()
+          });
+        } else {
+          state.title = newTitle;
+          saveCache();
+          renderEventTitle();
+        }
+        showToast("행사 제목이 저장되었습니다.");
+      } catch (err) {
+        console.error("Title update error:", err);
+        showToast("제목 수정 중 오류가 발생했습니다.", "error");
+      }
+    });
+
+    // 명단 전체 초기화 모달
+    window.openResetModal = function() {
+      const desc = document.getElementById("modal-desc");
+      desc.textContent = `현재 등록된 ${state.rsvps.length}명의 참석 응답 데이터가 모두 삭제됩니다.`;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeModal = function() {
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    document.getElementById("modal-confirm-btn").addEventListener("click", async () => {
+      closeModal();
+      try {
+        if (state.db) {
+          const snap = await getDocs(collection(state.db, ...RESPONSES_COL_PATH));
+          for (const d of snap.docs) {
+            await deleteDoc(d.ref);
+          }
+        }
+        state.rsvps = [];
+        saveCache();
+        renderStats();
+        renderRsvpList();
+        showToast("참석자 명단이 초기화되었습니다.");
+      } catch (err) {
+        console.error("Reset error:", err);
+        showToast("초기화 중 오류가 발생했습니다.", "error");
+      }
+    });
+
+    // 카카오톡 공지용 명단 복사 (일시/장소 없이 제목 + 인원 + 상태별 명단만)
+    window.copyKakaoNotice = function() {
+      const yes = state.rsvps.filter(r => r.status === "참석");
+      const maybe = state.rsvps.filter(r => r.status === "미정");
+      const no = state.rsvps.filter(r => r.status === "불참");
+
+      const lines = [
+        `[${state.title}]`,
+        ``,
+        `참석 현황 (총 ${state.rsvps.length}명 응답)`,
+        `- 참석 (${yes.length}명): ${yes.map(r => r.name).join(", ") || "없음"}`,
+        `- 미정 (${maybe.length}명): ${maybe.map(r => r.name).join(", ") || "없음"}`,
+        `- 불참 (${no.length}명): ${no.map(r => r.name).join(", ") || "없음"}`
+      ];
+
+      const textarea = document.createElement("textarea");
+      textarea.value = lines.join("\n");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("카카오톡 공지용 명단이 복사되었습니다!");
+      } catch (err) {
+        showToast("복사에 실패했습니다.", "error");
+      }
+      document.body.removeChild(textarea);
+    };
+
+    // XSS 방지 이스케이프
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      if (!str) return "";
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // 앱 시작
+    initApp();
+  </script>
+</body>
+</html>
